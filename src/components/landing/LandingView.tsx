@@ -490,19 +490,22 @@ export const LandingView: React.FC = () => {
               href={GITHUB_REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 text-xs font-bold border border-slate-200/80 transition-all active:scale-95"
+              className="inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 text-xs font-bold border border-slate-200/80 transition-all active:scale-95"
               title="访问 GitHub 开源仓库 (tankeito/SSL-Mate)"
+              aria-label="访问 GitHub 开源仓库"
             >
-              <GitHubIcon className="w-4 h-4" />
+              <GitHubIcon className="w-4 h-4 shrink-0" />
               <span className="hidden sm:inline">GitHub</span>
             </a>
 
             <button
               onClick={handleOpenConsole}
-              className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 transition-all active:scale-95"
+              className="inline-flex items-center justify-center gap-2 w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 transition-all active:scale-95"
+              title="控制台安全入口"
+              aria-label="控制台安全入口"
             >
-              <KeyRound className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              <span>控制台安全入口</span>
+              <KeyRound className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline">控制台安全入口</span>
             </button>
           </div>
         </div>
