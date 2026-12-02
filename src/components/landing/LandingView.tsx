@@ -27,7 +27,10 @@ import {
   ExternalLink,
   MessageSquarePlus,
   Code2,
-  Zap
+  Zap,
+  ArrowUp,
+  Server,
+  Shield
 } from 'lucide-react';
 import { api } from '../../api/client';
 
@@ -244,11 +247,14 @@ export const LandingView: React.FC = () => {
   const [verifyingToken, setVerifyingToken] = useState(false);
   const [tokenError, setTokenError] = useState<string | null>(null);
   const [emailCopied, setEmailCopied] = useState(false);
+  const [cloneCopied, setCloneCopied] = useState(false);
 
   const GITHUB_REPO_URL = 'https://github.com/tankeito/SSL-Mate';
+  const GITHUB_RELEASES_URL = 'https://github.com/tankeito/SSL-Mate/releases';
   const GITHUB_ISSUES_URL = 'https://github.com/tankeito/SSL-Mate/issues';
   const GITHUB_AUTHOR_URL = 'https://github.com/tankeito';
   const CONTACT_EMAIL = 'tqd354@gmail.com';
+  const GIT_CLONE_CMD = 'git clone https://github.com/tankeito/SSL-Mate.git';
 
   // Gentle auto-rotation for product showcase tabs unless hovered or lightbox open
   useEffect(() => {
@@ -312,6 +318,18 @@ export const LandingView: React.FC = () => {
     } catch {
       window.location.href = `mailto:${CONTACT_EMAIL}`;
     }
+  };
+
+  const handleCopyClone = async () => {
+    try {
+      await navigator.clipboard.writeText(GIT_CLONE_CMD);
+      setCloneCopied(true);
+      setTimeout(() => setCloneCopied(false), 2000);
+    } catch {}
+  };
+
+  const handleScrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const currentSlide = SHOWCASE_SLIDES[activeSlideIndex];
@@ -1173,47 +1191,308 @@ export const LandingView: React.FC = () => {
         </section>
       </main>
 
-      {/* Official SEO Footer (Light Theme) */}
-      <footer className="border-t border-slate-200/90 bg-slate-50 py-10 px-4 sm:px-6 lg:px-8 text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
-              <ShieldCheck className="w-4.5 h-4.5" />
-            </div>
-            <div>
-              <div className="font-black text-slate-900 text-sm">
-                云签盾 · 企业级全自动 SSL/TLS 证书生命周期管理平台
+      {/* Detailed Enterprise SEO Footer (Light Theme) */}
+      <footer className="border-t border-slate-200/90 bg-slate-50 pt-14 sm:pt-16 pb-8 px-4 sm:px-6 lg:px-8 text-xs text-slate-600">
+        <div className="max-w-7xl mx-auto">
+          {/* Upper Multi-Column Directory Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-slate-200/80">
+            {/* Column 1: Brand Introduction, Security Standards & Git Quick Clone */}
+            <div className="lg:col-span-4 space-y-5">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-md shadow-emerald-600/20 shrink-0">
+                  <ShieldCheck className="w-6 h-6" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-black text-slate-900 text-lg tracking-tight">云签盾</span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      v1.2.0 Enterprise
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    全自动 SSL/TLS 证书生命周期管理与多云部署中枢
+                  </p>
+                </div>
               </div>
-              <div className="text-[11px] text-slate-500 mt-0.5">
-                RFC 8555 (ACME) 标准签发 · 全球 DoH 权威预检 · 跨云跨面板自动化热重载 · 7×24h 全网 HTTPS 探针
+
+              <p className="text-xs text-slate-600 leading-relaxed">
+                致力于彻底终结 90 天证书频繁过期与跨平台手动部署痛点。基于 RFC 8555 (ACME) 协议与全球 DoH 权威传播预检，打通从自动申请签发、零停机热重载下发到全网 TLS 探针、OCSP 装订与 CT 日志防劫持审计的完整安全闭环。
+              </p>
+
+              {/* Compliance & Protocol Pills */}
+              <div className="flex flex-wrap gap-1.5">
+                {['RFC 8555 ACME', 'AES-256-GCM 密文', 'OIDC + PKCE', 'TOTP 2FA', 'MIT Open Source'].map((tag) => (
+                  <span
+                    key={tag}
+                    className="inline-flex items-center px-2.5 py-1 rounded-lg bg-white border border-slate-200/90 text-[10px] font-bold text-slate-600 shadow-2xs"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              {/* Quick Clone Command Copy Box */}
+              <div className="rounded-2xl bg-white border border-slate-200/90 px-2.5 py-2 flex items-center justify-between gap-2 shadow-2xs">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Terminal className="w-3.5 h-3.5 text-emerald-600 shrink-0 ml-0.5" />
+                  <code className="text-[10px] xl:text-[10.5px] font-mono text-slate-700 truncate select-all">
+                    {GIT_CLONE_CMD}
+                  </code>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyClone}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 text-[10px] font-bold transition-colors shrink-0"
+                  title="复制 git clone 命令"
+                >
+                  {cloneCopied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                  <span>{cloneCopied ? '已复制' : '复制'}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Column 2: Product Sections */}
+            <div className="lg:col-span-2 space-y-4">
+              <h3 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-emerald-600" />
+                <span>产品导览</span>
+              </h3>
+              <ul className="space-y-2.5 text-xs">
+                <li>
+                  <a href="#showcase" className="text-slate-600 hover:text-emerald-600 transition-colors inline-flex items-center gap-1.5 font-medium">
+                    <span>实机界面导览</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="#pain-points" className="text-slate-600 hover:text-emerald-600 transition-colors inline-flex items-center gap-1.5 font-medium">
+                    <span>核心痛点与方案</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="#features" className="text-slate-600 hover:text-emerald-600 transition-colors inline-flex items-center gap-1.5 font-medium">
+                    <span>八大核心能力矩阵</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="#workflow" className="text-slate-600 hover:text-emerald-600 transition-colors inline-flex items-center gap-1.5 font-medium">
+                    <span>声明式 3 步架构</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="#faq" className="text-slate-600 hover:text-emerald-600 transition-colors inline-flex items-center gap-1.5 font-medium">
+                    <span>常见问题解答 (FAQ)</span>
+                  </a>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={handleOpenConsole}
+                    className="text-emerald-700 hover:text-emerald-800 transition-colors inline-flex items-center gap-1 font-bold"
+                  >
+                    <KeyRound className="w-3.5 h-3.5" />
+                    <span>控制台安全入口</span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            {/* Column 3: Supported Ecosystem & Deployments */}
+            <div className="lg:col-span-3 space-y-4">
+              <h3 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                <Server className="w-3.5 h-3.5 text-emerald-600" />
+                <span>支持的集成与部署生态</span>
+              </h3>
+              <div className="space-y-3 text-xs">
+                <div>
+                  <div className="text-[11px] font-bold text-slate-800 mb-1">CA 签发机构 &amp; 验证引擎</div>
+                  <p className="text-[11px] text-slate-500 leading-relaxed">
+                    <a href="#ecosystem" className="hover:text-emerald-600 transition-colors">
+                      Let&apos;s Encrypt · ZeroSSL · Google Trust · 阿里云 DNS · 腾讯云 DNSPod · Cloudflare · 华为云
+                    </a>
+                  </p>
+                </div>
+                <div>
+                  <div className="text-[11px] font-bold text-slate-800 mb-1">运维面板与容器反代</div>
+                  <p className="text-[11px] text-slate-500 leading-relaxed">
+                    <a href="#ecosystem" className="hover:text-emerald-600 transition-colors">
+                      宝塔 Linux 面板 · 宝塔 Docker 网站 · 1Panel 面板 · 雷池 SafeLine WAF
+                    </a>
+                  </p>
+                </div>
+                <div>
+                  <div className="text-[11px] font-bold text-slate-800 mb-1">云厂商 CDN &amp; 云原生底座</div>
+                  <p className="text-[11px] text-slate-500 leading-relaxed">
+                    <a href="#ecosystem" className="hover:text-emerald-600 transition-colors">
+                      阿里云 CDN / DCDN · 腾讯云 CDN · Cloudflare SSL · Kubernetes TLS Secret · SSH / Webhook
+                    </a>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Column 4: Open Source & Direct Contact */}
+            <div className="lg:col-span-3 space-y-4">
+              <h3 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                <Shield className="w-3.5 h-3.5 text-emerald-600" />
+                <span>开源社区与联系作者</span>
+              </h3>
+              <ul className="space-y-2.5 text-xs">
+                <li>
+                  <a
+                    href={GITHUB_REPO_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-slate-700 hover:text-emerald-600 transition-colors inline-flex items-center gap-2 font-semibold"
+                  >
+                    <GitHubIcon className="w-4 h-4 text-slate-800 shrink-0" />
+                    <span>github.com/tankeito/SSL-Mate</span>
+                    <ExternalLink className="w-3 h-3 opacity-60" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={GITHUB_RELEASES_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-slate-600 hover:text-emerald-600 transition-colors inline-flex items-center gap-2 font-medium"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span>版本更新日志 (Release v1.2.0)</span>
+                    <ExternalLink className="w-3 h-3 opacity-60" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={GITHUB_ISSUES_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-slate-600 hover:text-emerald-600 transition-colors inline-flex items-center gap-2 font-medium"
+                  >
+                    <MessageSquarePlus className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                    <span>功能建议与问题反馈 (Issues)</span>
+                    <ExternalLink className="w-3 h-3 opacity-60" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={GITHUB_AUTHOR_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-slate-600 hover:text-emerald-600 transition-colors inline-flex items-center gap-2 font-medium"
+                  >
+                    <Code2 className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                    <span>作者 GitHub 主页 (@tankeito)</span>
+                  </a>
+                </li>
+              </ul>
+
+              {/* Direct Email Card inside Footer */}
+              <div className="rounded-2xl bg-white border border-slate-200/90 p-3 flex items-center justify-between gap-2 shadow-2xs">
+                <a
+                  href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('关于云签盾 SSL 证书管理平台的交流咨询')}`}
+                  className="inline-flex items-center gap-2 min-w-0 text-slate-700 hover:text-emerald-600 transition-colors"
+                >
+                  <Mail className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span className="font-mono font-bold text-xs truncate">{CONTACT_EMAIL}</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 text-[10px] font-bold transition-colors shrink-0"
+                >
+                  {emailCopied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                  <span>{emailCopied ? '已复制' : '复制'}</span>
+                </button>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-4 text-[11px]">
-            <a
-              href={GITHUB_REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-bold text-slate-700 hover:text-emerald-600 transition-colors"
-            >
-              <GitHubIcon className="w-3.5 h-3.5" />
-              <span>GitHub (@tankeito)</span>
-            </a>
-            <span>·</span>
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
-              className="font-medium text-slate-600 hover:text-emerald-600 transition-colors"
-            >
-              {CONTACT_EMAIL}
-            </a>
-            <span>·</span>
-            <span className="inline-flex items-center gap-1.5 text-emerald-700 font-semibold">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              守护引擎在线运行
-            </span>
-            <span>·</span>
-            <span>© {new Date().getFullYear()} 云签盾 (ssl.ap1x.xyz)</span>
+          {/* Middle Runtime Status & Security Guarantee Strip */}
+          <div className="py-5 border-b border-slate-200/80 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="rounded-2xl bg-white border border-slate-200/80 px-4 py-3 flex items-center gap-3 shadow-2xs">
+              <span className="relative flex h-2.5 w-2.5 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+              </span>
+              <div className="min-w-0">
+                <div className="text-[11px] font-extrabold text-slate-800 truncate">7×24h 守护调度引擎在线运行</div>
+                <div className="text-[10px] text-slate-500 truncate">到期前 30 天自动触发 ACME 重签与多端替换</div>
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-white border border-slate-200/80 px-4 py-3 flex items-center gap-3 shadow-2xs">
+              <div className="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/70 flex items-center justify-center shrink-0">
+                <Activity className="w-3.5 h-3.5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[11px] font-extrabold text-slate-800 truncate">全网 TLS 探针 · OCSP · CT 审计</div>
+                <div className="text-[10px] text-slate-500 truncate">全球多源 DoH 权威预检保障 100% 校验成功率</div>
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-white border border-slate-200/80 px-4 py-3 flex items-center gap-3 shadow-2xs">
+              <div className="w-7 h-7 rounded-xl bg-teal-50 text-teal-600 border border-teal-200/70 flex items-center justify-center shrink-0">
+                <Lock className="w-3.5 h-3.5" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[11px] font-extrabold text-slate-800 truncate">零信任硬件级密文防护架构</div>
+                <div className="text-[10px] text-slate-500 truncate">LOGIN_TOKEN 防爆破拦截 · AES-256-GCM 密文落盘</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Legal, Sitemap, Tech Stack & Back-to-Top Bar */}
+          <div className="pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 text-center md:text-left">
+              <span className="font-bold text-slate-700">© {new Date().getFullYear()} 云签盾 (ssl.ap1x.xyz)</span>
+              <span className="text-slate-300">·</span>
+              <span>
+                Maintained by{' '}
+                <a
+                  href={GITHUB_AUTHOR_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono font-bold text-slate-700 hover:text-emerald-600 transition-colors"
+                >
+                  @tankeito
+                </a>
+              </span>
+              <span className="text-slate-300">·</span>
+              <span>Released under the MIT License</span>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <span className="hidden sm:inline text-slate-400">
+                Powered by React 19 · TypeScript · Tailwind CSS v4
+              </span>
+              <span className="hidden sm:inline text-slate-300">·</span>
+              <a
+                href="/sitemap.xml"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-slate-600 hover:text-emerald-600 transition-colors"
+              >
+                Sitemap XML
+              </a>
+              <span className="text-slate-300">·</span>
+              <a
+                href="/robots.txt"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-slate-600 hover:text-emerald-600 transition-colors"
+              >
+                Robots
+              </a>
+              <button
+                type="button"
+                onClick={handleScrollToTop}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 hover:border-emerald-200 font-bold shadow-2xs transition-all active:scale-95"
+                aria-label="返回页面顶部"
+              >
+                <ArrowUp className="w-3.5 h-3.5" />
+                <span>返回顶部</span>
+              </button>
+            </div>
           </div>
         </div>
       </footer>
