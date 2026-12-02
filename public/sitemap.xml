@@ -1,9 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://ssl.ap1x.xyz/</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://ssl.ap1x.xyz/screenshots/overview.webp</image:loc>
+      <image:title>云签盾证书自动化控制台仪表概览</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://ssl.ap1x.xyz/screenshots/wizard.webp</image:loc>
+      <image:title>云签盾声明式3步向导与多云跨面板部署配置</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://ssl.ap1x.xyz/screenshots/pipeline.webp</image:loc>
+      <image:title>云签盾实时SSE证书签发与热重载终端流</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://ssl.ap1x.xyz/screenshots/certs.webp</image:loc>
+      <image:title>云签盾SSL证书资产台账与多格式导出</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://ssl.ap1x.xyz/screenshots/monitors.webp</image:loc>
+      <image:title>云签盾全网域名TLS探针与OCSP装订监控</image:title>
+    </image:image>
   </url>
 </urlset>

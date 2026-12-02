@@ -1,24 +1,33 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { useAuth } from './contexts/AuthContext';
-import { Navbar } from './components/layout/Navbar';
-import { Sidebar, NavTab } from './components/layout/Sidebar';
-import { OverviewView } from './components/dashboard/OverviewView';
-import { TasksView } from './components/tasks/TasksView';
-import { TaskWizardModal } from './components/tasks/TaskWizardModal';
-import { CertsView } from './components/certs/CertsView';
-import { CredentialsView } from './components/credentials/CredentialsView';
-import { AcmeAccountsView } from './components/acme/AcmeAccountsView';
-import { MonitorsView } from './components/monitors/MonitorsView';
-import { NotifyView } from './components/notify/NotifyView';
-import { UsersView } from './components/users/UsersView';
-import { SettingsView } from './components/settings/SettingsView';
-import { TaskExecutionModal } from './components/tasks/TaskExecutionModal';
-import { LoginView } from './components/auth/LoginView';
-import { OAuthCallback } from './components/auth/OAuthCallback';
 import { LandingView } from './components/landing/LandingView';
-import { Footer } from './components/layout/Footer';
-import { CertTask } from './types';
+import type { NavTab } from './components/layout/Sidebar';
+import type { CertTask } from './types';
 import { api } from './api/client';
+
+// Lazy-load authenticated console & login modules so the public SEO homepage (/) loads with minimal JS payload
+const Navbar = lazy(() => import('./components/layout/Navbar').then(m => ({ default: m.Navbar })));
+const Sidebar = lazy(() => import('./components/layout/Sidebar').then(m => ({ default: m.Sidebar })));
+const Footer = lazy(() => import('./components/layout/Footer').then(m => ({ default: m.Footer })));
+const OverviewView = lazy(() => import('./components/dashboard/OverviewView').then(m => ({ default: m.OverviewView })));
+const TasksView = lazy(() => import('./components/tasks/TasksView').then(m => ({ default: m.TasksView })));
+const TaskWizardModal = lazy(() => import('./components/tasks/TaskWizardModal').then(m => ({ default: m.TaskWizardModal })));
+const CertsView = lazy(() => import('./components/certs/CertsView').then(m => ({ default: m.CertsView })));
+const CredentialsView = lazy(() => import('./components/credentials/CredentialsView').then(m => ({ default: m.CredentialsView })));
+const AcmeAccountsView = lazy(() => import('./components/acme/AcmeAccountsView').then(m => ({ default: m.AcmeAccountsView })));
+const MonitorsView = lazy(() => import('./components/monitors/MonitorsView').then(m => ({ default: m.MonitorsView })));
+const NotifyView = lazy(() => import('./components/notify/NotifyView').then(m => ({ default: m.NotifyView })));
+const UsersView = lazy(() => import('./components/users/UsersView').then(m => ({ default: m.UsersView })));
+const SettingsView = lazy(() => import('./components/settings/SettingsView').then(m => ({ default: m.SettingsView })));
+const TaskExecutionModal = lazy(() => import('./components/tasks/TaskExecutionModal').then(m => ({ default: m.TaskExecutionModal })));
+const LoginView = lazy(() => import('./components/auth/LoginView').then(m => ({ default: m.LoginView })));
+const OAuthCallback = lazy(() => import('./components/auth/OAuthCallback').then(m => ({ default: m.OAuthCallback })));
+
+const PageFallback: React.FC = () => (
+  <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center">
+    <div className="animate-spin rounded-full h-9 w-9 border-b-2 border-emerald-500"></div>
+  </div>
+);
 
 export const App: React.FC = () => {
   const { user, loading } = useAuth();
@@ -61,7 +70,11 @@ export const App: React.FC = () => {
 
   // Handle OAuth Callback route
   if (currentPath === '/oauth/callback') {
-    return <OAuthCallback />;
+    return (
+      <Suspense fallback={<PageFallback />}>
+        <OAuthCallback />
+      </Suspense>
+    );
   }
 
   const isLoginRoute = currentPath === '/login' || currentPath.startsWith('/login/');
@@ -73,11 +86,7 @@ export const App: React.FC = () => {
 
   // Handle Auth Session Loading
   if (loading) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-emerald-500"></div>
-      </div>
-    );
+    return <PageFallback />;
   }
 
   // Handle /login route
@@ -86,7 +95,11 @@ export const App: React.FC = () => {
       window.location.replace('/');
       return null;
     }
-    return <LoginView />;
+    return (
+      <Suspense fallback={<PageFallback />}>
+        <LoginView />
+      </Suspense>
+    );
   }
 
   if (!user) {
@@ -118,7 +131,8 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
+    <Suspense fallback={<PageFallback />}>
+      <div className="h-screen flex flex-col overflow-hidden bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
       {/* Top Navbar (Fixed at top) */}
       <Navbar
         darkMode={darkMode}
@@ -218,6 +232,7 @@ export const App: React.FC = () => {
         }}
         onRetryTask={handleRetryTask}
       />
-    </div>
+      </div>
+    </Suspense>
   );
 };

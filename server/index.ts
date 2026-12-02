@@ -102,12 +102,33 @@ app.get('/sitemap.xml', (req: Request, res: Response) => {
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.send(
 `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>${baseUrl}/</loc>
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>${baseUrl}/screenshots/overview.webp</image:loc>
+      <image:title>云签盾证书自动化控制台仪表概览</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>${baseUrl}/screenshots/wizard.webp</image:loc>
+      <image:title>云签盾声明式3步向导与多云跨面板部署配置</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>${baseUrl}/screenshots/pipeline.webp</image:loc>
+      <image:title>云签盾实时SSE证书签发与热重载终端流</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>${baseUrl}/screenshots/certs.webp</image:loc>
+      <image:title>云签盾SSL证书资产台账与多格式导出</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>${baseUrl}/screenshots/monitors.webp</image:loc>
+      <image:title>云签盾全网域名TLS探针与OCSP装订监控</image:title>
+    </image:image>
   </url>
 </urlset>`
   );
@@ -141,16 +162,30 @@ function extractLoginRequestToken(req: Request): string {
 }
 
 if (fs.existsSync(distDir)) {
-  app.use(express.static(distDir));
+  app.use(express.static(distDir, {
+    etag: true,
+    setHeaders: (res, filePath) => {
+      const normalized = filePath.replace(/\\/g, '/');
+      if (normalized.includes('/assets/')) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else if (normalized.includes('/screenshots/') || normalized.endsWith('.svg') || normalized.endsWith('.webp')) {
+        res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
+      } else if (normalized.endsWith('index.html')) {
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+      }
+    }
+  }));
   app.use((req: Request, res: Response, next) => {
     if (!req.path.startsWith('/api') && !req.path.startsWith('/events')) {
       // Intercept /login and /login/* when token is missing or invalid
       if (req.path === '/login' || req.path.startsWith('/login/')) {
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
         const candidateToken = extractLoginRequestToken(req);
         if (!verifyLoginEntryToken(candidateToken)) {
           res.status(403);
         }
       }
+      res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
       res.sendFile(path.join(distDir, 'index.html'));
     } else {
       next();
